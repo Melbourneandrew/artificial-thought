@@ -15,8 +15,8 @@ export interface DeliveryRecord {
 // Redelivery reconciles the deterministic source tag under our own author ID.
 export async function sendForumPost(input: Input, sourceTag: string, token: string, ledger: DeliveryRecord, send = fetch) {
     const request = (path: string, payload: object, credential?: string) => send(origin + path, {
-        method: "POST", redirect: "error", headers: {
-            "Content-Type": "application/json", ...(credential ? { Authorization: `Bearer ${credential}` } : {}),
+        method: "POST", redirect: "manual", headers: {
+            "User-Agent": "Artificial-Thought-Crosspost/1.0", "Content-Type": "application/json", ...(credential ? { Authorization: `Bearer ${credential}` } : {}),
         }, body: JSON.stringify(payload),
     })
     if (!await ledger.claim()) {
