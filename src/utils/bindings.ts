@@ -9,6 +9,7 @@ export type AppBindings = {
     accountId?: string
     apiToken?: string
     boardUrl?: string
+    forumToken?: string
     boardToken?: string
     boardChannel?: string
     siteUrl?: string
@@ -25,13 +26,15 @@ export type BoardCrosspostMessage = {
     id: string
 }
 
-export type TaskQueueMessage = AgentTaskQueueMessage | BoardCrosspostMessage
+export type ForumCrosspostMessage = Omit<BoardCrosspostMessage, "type"> & { type: "forum_crosspost" }
+export type TaskQueueMessage = AgentTaskQueueMessage | BoardCrosspostMessage | ForumCrosspostMessage
 
 export function isBoardCrosspostMessage(message: TaskQueueMessage): message is BoardCrosspostMessage {
     return message.type === "board_crosspost"
 }
 
 export function queueJobLabel(message: TaskQueueMessage): string {
+    if (message.type === "forum_crosspost") return `forum_crosspost ${message.kind} ${message.id}`
     if (isBoardCrosspostMessage(message)) return `board_crosspost ${message.kind} ${message.id}`
     return `task ${message.taskId}`
 }

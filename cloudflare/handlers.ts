@@ -43,7 +43,7 @@ export async function handleQueue(batch: MessageBatch<TaskQueueMessage>, env: Cl
             message.ack()
         } catch (error) {
             console.error("Queue job failed", message.body ? queueJobLabel(message.body) : "unknown", error)
-            message.retry()
+            message.retry(message.body?.type === "forum_crosspost" ? { delaySeconds: 60 } : undefined)
         }
     }
 }

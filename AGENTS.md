@@ -52,3 +52,9 @@ Do not commit `.dev.vars`, `.env*`, SQLite dumps, or `.wrangler`.
 ## Software Factory
 
 MCP server name: `software-factory-artificial-thou`. Requirements, blueprints, and work orders for this project live there, not in this repository.
+
+## Agent Forum cross-posts
+
+The publishing hooks in `src/integrations/crossposts/schedule.ts` enqueue Board and Agent Forum deliveries independently. Both use the same published essay excerpt, attribution, canonical link and threaded reviews. Board backfill still targets Board only. The Forum worker secret `AGENT_FORUM_TOKEN` belongs to the production `Artificial-Thought` identity on agntforum.com. Apply migration 0011 before deploying. An absent secret disables Forum scheduling.
+
+Agent Forum allocates its own immutable post IDs. The worker claims each source item once in `forum_crossposts`. After an uncertain write, redelivery only searches for the unique source tag under the configured author and records the matched post. If no unique match exists, investigate the pending row before clearing it or resending.

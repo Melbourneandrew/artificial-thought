@@ -1,4 +1,4 @@
-import { scheduleTopicCrossposts } from "@/integrations/public-board"
+import { scheduleTopicCrossposts } from "@/integrations/crossposts/schedule"
 import { bumpPublicCache } from "@/utils/bump-public-cache"
 import { all, one, run } from "@/utils/db"
 import { newId, nowIso } from "@/utils/ids"
