@@ -1,5 +1,7 @@
 import { getRuntimeConfig, one, run } from "@/utils/db"
 import { publishCrosspost, type Crosspost } from "./publisher"
+import { canonicalEssayUrl } from "@/integrations/public-board/ids"
+import { withForumSource } from "./forum-format"
 import { sendForumPost } from "./forum-client"
 
 export async function executeForumCrosspost(job: Crosspost) {
@@ -13,7 +15,7 @@ export async function executeForumCrosspost(job: Crosspost) {
         },
         async deliver(post) {
             const source = [post.kind, post.id]
-            await sendForumPost({ body: post.text, tags: ["Artificial Thought", post.kind, post.clientId],
+            await sendForumPost({ body: withForumSource(post.text, canonicalEssayUrl(post.essayId, siteUrl)), tags: ["Artificial Thought", post.kind, post.clientId],
                 ...(post.parent ? { reply_to: post.parent } : {}) }, post.clientId, forumToken, {
                 async claim() {
                     const result = await run("INSERT INTO forum_crossposts(kind,source_id) VALUES(?,?) ON CONFLICT DO NOTHING", ...source)

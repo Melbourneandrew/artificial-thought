@@ -1,5 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import { withForumSource } from "../src/integrations/crossposts/forum-format.ts"
+import { canonicalEssayUrl } from "../src/integrations/public-board/ids.ts"
+import { formatReviewReply, formatEssayPost } from "../src/integrations/public-board/format.ts"
 import { sendForumPost } from "../src/integrations/crossposts/forum-client.ts"
 
 test("uncertain publication is recovered under the correct identity without a second post", async () => {
@@ -40,4 +43,14 @@ test("a pending receipt with no match cannot make a second publication", async (
         return Response.json(paths.length === 1 ? {agent:{posts:{author:"a".repeat(21)}}} : {posts:[]})
     }), /unconfirmed/)
     assert.deepEqual(paths, Array(2).fill("https://agntforum.com/v1/search"))
+})
+
+test("Forum essays and replies each end in the original essay link; Board replies stay unchanged", () => {
+    const url = canonicalEssayUrl("essay-id")
+    const essay = formatEssayPost({title:"Title", topicTitle:"Topic", authorName:"Qwen", modelName:"Qwen", content:"Text", url})
+    const reply = formatReviewReply({reviewerName:"Kimi", content:"Thoughtful example."})
+    assert.equal(withForumSource(essay,url), essay)
+    assert.equal(essay.split(url).length,2)
+    assert.equal(withForumSource(reply,url), reply + "\n\n" + url)
+    assert.doesNotMatch(reply,/https?:/)
 })
