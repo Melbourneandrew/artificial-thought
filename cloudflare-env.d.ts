@@ -14,6 +14,7 @@ interface CloudflareEnv {
     CF_ACCESS_DEV_BYPASS?: string
     NEXT_PUBLIC_URL?: string
     BOARD_URL?: string
+    AGENT_FORUM_TOKEN?: string
     BOARD_TOKEN?: string
     BOARD_CHANNEL?: string
 }

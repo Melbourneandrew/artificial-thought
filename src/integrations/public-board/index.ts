@@ -18,4 +18,4 @@ export {
     scheduleReviewCrosspost,
     scheduleTopicCrossposts,
     topicIsPublished,
-} from "@/integrations/public-board/schedule"
+} from "@/integrations/crossposts/schedule"

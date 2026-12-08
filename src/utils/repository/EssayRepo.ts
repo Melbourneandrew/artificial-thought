@@ -1,4 +1,4 @@
-import { scheduleEssayCrosspost } from "@/integrations/public-board"
+import { scheduleEssayCrosspost } from "@/integrations/crossposts/schedule"
 import { bumpPublicCache } from "@/utils/bump-public-cache"
 import { all, one, run } from "@/utils/db"
 import { newId, nowIso } from "@/utils/ids"
