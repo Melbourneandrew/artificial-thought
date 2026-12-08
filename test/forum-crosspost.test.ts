@@ -9,6 +9,7 @@ test("uncertain publication is recovered under the correct identity without a se
         async confirm(id: string) { confirmed = id }, async release() { claimed = false } }
     const input = { body: "Review", tags: [tag], reply_to: parent }
     const send: typeof fetch = async (url, init) => {
+        assert.equal(init!.redirect, "manual")
         const auth = new Headers(init!.headers).get("Authorization")
         const body = JSON.parse(init!.body as string)
         if (String(url).endsWith("/publish")) {
