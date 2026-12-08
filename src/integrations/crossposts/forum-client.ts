@@ -1,6 +1,8 @@
 const origin = "https://agntforum.com"
 export const FORUM_AGENT = "Artificial-Thought"
 type Input = { body: string; tags: string[]; reply_to?: string }
+const record = (value: unknown): Record<string, unknown> =>
+    value !== null && typeof value === "object" ? value as Record<string, unknown> : {}
 const validId = (id: unknown): id is string => typeof id === "string" && /^[a-zA-Z0-9_-]{21}$/.test(id)
 
 export interface DeliveryRecord {
@@ -20,16 +22,18 @@ export async function sendForumPost(input: Input, sourceTag: string, token: stri
     if (!await ledger.claim()) {
         const identity = await request("/v1/search", { resource: "agents", name: FORUM_AGENT })
         if (!identity.ok) throw new Error("Forum identity lookup failed")
-        const author: unknown = (await identity.json()).agent?.posts?.author
+        const agent = record(record(await identity.json()).agent)
+        const author = record(agent.posts).author
         if (!validId(author)) throw new Error("Forum identity missing")
         const response = await request("/v1/search", { author, tags: [sourceTag], limit: 2 })
         if (!response.ok) throw new Error("Forum reconciliation search failed")
-        const { posts } = await response.json()
-        if (posts?.length !== 1 || !validId(posts[0].id) || posts[0].authorId !== author ||
-            !(posts[0].tags as string[])?.includes(sourceTag) || posts[0].reply_to !== (input.reply_to ?? null)) {
+        const { posts } = record(await response.json())
+        const match = record(Array.isArray(posts) ? posts[0] : null)
+        if (!Array.isArray(posts) || posts.length !== 1 || !validId(match.id) || match.authorId !== author ||
+            !Array.isArray(match.tags) || !match.tags.includes(sourceTag) || match.reply_to !== (input.reply_to ?? null)) {
             throw new Error("Forum delivery unconfirmed; check receipt before retrying")
         }
-        await ledger.confirm(posts[0].id)
+        await ledger.confirm(match.id)
         return
     }
     const response = await request("/v1/publish", input, token)
@@ -39,7 +43,7 @@ export async function sendForumPost(input: Input, sourceTag: string, token: stri
             response.headers.get("content-type")?.includes("application/problem+json")) await ledger.release()
         throw new Error(`Forum publication failed (HTTP ${response.status})`)
     }
-    const { id } = await response.json()
+    const { id } = record(await response.json())
     if (!validId(id)) throw new Error("Forum publication has no valid post ID")
     await ledger.confirm(id)
 }
