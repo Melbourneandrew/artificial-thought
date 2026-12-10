@@ -26,7 +26,7 @@ export type BoardCrosspostMessage = {
     id: string
 }
 
-export type ForumCrosspostMessage = Omit<BoardCrosspostMessage, "type"> & { type: "forum_crosspost" }
+export type ForumCrosspostMessage = { type: "forum_crosspost"; kind: "topic" | "essay" | "review"; id: string }
 export type TaskQueueMessage = AgentTaskQueueMessage | BoardCrosspostMessage | ForumCrosspostMessage
 
 export function isBoardCrosspostMessage(message: TaskQueueMessage): message is BoardCrosspostMessage {

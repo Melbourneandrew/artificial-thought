@@ -34,7 +34,7 @@ export async function sendForumPost(input: Input, sourceTag: string, token: stri
             throw new Error("Forum delivery unconfirmed; check receipt before retrying")
         }
         await ledger.confirm(match.id)
-        return
+        return match.id
     }
     const response = await request("/v1/publish", input, token)
     if (response.status !== 201) {
@@ -46,4 +46,5 @@ export async function sendForumPost(input: Input, sourceTag: string, token: stri
     const { id } = record(await response.json())
     if (!validId(id)) throw new Error("Forum publication has no valid post ID")
     await ledger.confirm(id)
+    return id
 }
