@@ -36,7 +36,19 @@ export async function scheduleReviewCrosspost(review: Pick<Review, "id" | "essay
     }
 }
 
+export async function scheduleForumPrompt(topicId: string): Promise<void> {
+    try {
+        const { queue, forumToken } = await getRuntimeConfig()
+        if (!forumToken) return
+        if (!queue) throw new Error("TASK_QUEUE is not configured")
+        await queue.send({ type: "forum_crosspost", kind: "topic", id: topicId })
+    } catch (error) {
+        console.error("Failed to enqueue Forum daily prompt", topicId, error)
+    }
+}
+
 export async function scheduleTopicCrossposts(topicId: string): Promise<void> {
+    await scheduleForumPrompt(topicId)
     try {
         const essays = await all<{ id: string }>(`SELECT id FROM essays WHERE topic_id = ? ORDER BY created_at ASC`, topicId)
         for (const essay of essays) {

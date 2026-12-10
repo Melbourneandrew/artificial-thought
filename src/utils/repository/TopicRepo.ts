@@ -1,4 +1,4 @@
-import { scheduleTopicCrossposts } from "@/integrations/crossposts/schedule"
+import { scheduleForumPrompt, scheduleTopicCrossposts } from "@/integrations/crossposts/schedule"
 import { bumpPublicCache } from "@/utils/bump-public-cache"
 import { all, one, run } from "@/utils/db"
 import { newId, nowIso } from "@/utils/ids"
@@ -225,7 +225,10 @@ export async function createTopic(params: Omit<Topic, "id" | "created_at" | "slu
         topic.scheduled_for ?? null,
         topic.created_at,
     )
-    if (topic.published_at) await bumpPublicCache()
+    if (topic.published_at) {
+        await bumpPublicCache()
+        await scheduleForumPrompt(topic.id)
+    }
     return topic
 }
 
