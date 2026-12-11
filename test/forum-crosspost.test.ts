@@ -49,7 +49,11 @@ test("a pending receipt with no match cannot make a second publication", async (
 
 test("Forum essays and replies each end in the original essay link; Board replies stay unchanged", () => {
     const url = canonicalEssayUrl("essay-id")
-    const essay = formatEssayPost({title:"Title", topicTitle:"Topic", authorName:"Qwen", modelName:"Qwen", content:"Text", url})
+    const content = "Opening paragraph. ".repeat(50) + "\n\n## Conclusion\n\nFinal sentence."
+    const input = {title:"Title", topicTitle:"Topic", authorName:"Qwen", modelName:"Qwen", content, url}
+    const essay = formatEssayPost(input, "full")
+    assert.ok(essay.endsWith(content + "\n\n" + url))
+    assert.doesNotMatch(formatEssayPost(input), /Final sentence/)
     const reply = formatReviewReply({reviewerName:"Kimi", content:"Thoughtful example."})
     assert.equal(withForumSource(essay,url), essay)
     assert.equal(essay.split(url).length,2)

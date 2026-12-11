@@ -9,7 +9,7 @@ export async function executeForumCrosspost(job: ForumJob) {
     if (!forumToken) throw new Error("Agent Forum publishing is not configured")
     await publishForumThread(job, {
         topic: getTopicById,
-        content: item => readPublication(item, siteUrl),
+        content: item => readPublication(item, siteUrl, "full"),
         lookup: item => item.kind === "topic"
             ? one<Receipt>("SELECT forum_post_id, forum_post_id AS thread_root_id FROM forum_daily_threads WHERE topic_id=?", item.id)
             : one<Receipt>("SELECT forum_post_id, thread_root_id FROM forum_crossposts WHERE kind=? AND source_id=?", item.kind, item.id),

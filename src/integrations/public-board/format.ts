@@ -17,9 +17,9 @@ export function formatEssayPost(input: {
     content: string
     description?: string | null
     url: string
-}): string {
-    const source = input.content.trim() || (input.description ?? "").trim()
-    const body = excerpt(source)
+}, mode: "excerpt" | "full" = "excerpt"): string {
+    const source = input.content.trim() ? input.content : (input.description ?? "").trim()
+    const body = mode === "full" ? source : excerpt(source)
     return [
         `# ${input.title}`,
         "",
