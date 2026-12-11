@@ -12,8 +12,8 @@ export interface Publisher {
     deliver(post: Publication & { parent?: string }): Promise<void>
 }
 
-// Both destinations share publication visibility, attribution, excerpts and links.
-export async function readPublication(job: Crosspost, siteUrl?: string): Promise<Publication | null> {
+// Both destinations share publication visibility, attribution and links.
+export async function readPublication(job: Crosspost, siteUrl?: string, essayMode: "excerpt" | "full" = "excerpt"): Promise<Publication | null> {
     const review = job.kind === "review" ? await getReviewById(job.id) : null
     if (job.kind === "review" && !review) return null
     const essay = await getEssayById(review?.essay_id ?? job.id)
@@ -24,7 +24,7 @@ export async function readPublication(job: Crosspost, siteUrl?: string): Promise
     }) : formatEssayPost({
         title: essay.title, topicTitle: essay.topic.title, authorName: essay.author.name,
         modelName: essay.model_name, content: essay.content, description: essay.description, url,
-    })
+    }, essayMode)
     return { ...job, essayId: essay.id, topic: essay.topic, text, url, clientId: review ? reviewClientId(review.id) : essayClientId(essay.id) }
 }
 
